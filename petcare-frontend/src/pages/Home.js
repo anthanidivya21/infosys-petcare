@@ -9,10 +9,18 @@ function Home() {
     const user = JSON.parse(localStorage.getItem("currentUser") || "null");
 
     if (isLoggedIn && user) {
-      // If session exists, skip login
-      user.role === "doctor" ? navigate("/doctor-dashboard") : navigate("/user-dashboard");
+      // Role ని బట్టి నావిగేషన్ (Case-insensitive check)
+      const role = user.role ? user.role.toLowerCase() : "";
+
+      if (role === "admin") {
+        navigate("/admin-dashboard");
+      } else if (role === "doctor" || role === "vet") {
+        navigate("/doctor-dashboard");
+      } else {
+        navigate("/user-dashboard");
+      }
     } else {
-      // NEW VISITORS: Go to Login
+      // లాగిన్ అవ్వకపోతే లాగిన్ పేజీకి
       navigate("/login"); 
     }
   };
@@ -45,7 +53,7 @@ const homeStyles = {
     flexDirection: "column", 
     justifyContent: "center", 
     alignItems: "center",
-    backgroundImage: "linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?q=80&w=1500')",
+    backgroundImage: "linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?q=80&w=1500')",
     backgroundSize: "cover",
     backgroundPosition: "center",
     textAlign: "center",

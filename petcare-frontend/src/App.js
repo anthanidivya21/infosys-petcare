@@ -10,6 +10,8 @@ import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminApprovedDoctors from "./pages/admin/AdminDoctorApproval";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import UserDashboard from "./pages/user/UserDashboard";
 import DoctorList from "./pages/user/DoctorList";
@@ -29,7 +31,9 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
-
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/admin-approved-doctors" element={<AdminApprovedDoctors />} />
+            
             {/* User/Pet Owner Dashboard */}
             <Route path="/user-dashboard" element={<UserDashboard />} />
             <Route path="/doctors" element={<DoctorList />} /> 
@@ -39,8 +43,9 @@ function App() {
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/profile" element={<Profile />} />
 
-            {/* Doctor & Admin (Migilina routes...) */}
+            {/* Doctor Routes - Fix: Added explicit path for dashboard and appointments */}
             <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
+            <Route path="/appointments" element={<DoctorDashboard />} /> 
           </Routes>
         </div>
         <LiveChat />

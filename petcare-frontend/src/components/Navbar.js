@@ -7,14 +7,10 @@ function Navbar() {
   const navigate = useNavigate();
   const [showProfile, setShowProfile] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  
-  // Storage nundi fresh data
   const [currentUser, setCurrentUser] = useState(JSON.parse(localStorage.getItem("currentUser") || "{}"));
 
   const { cart } = useCart();
   const totalItems = cart ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
-
-  // Roles match cheyadaniki normalization
   const userRole = currentUser.role ? currentUser.role.toUpperCase() : "";
 
   useEffect(() => {
@@ -37,7 +33,7 @@ function Navbar() {
         <div style={styles.logo} onClick={() => navigate("/")}>🐾 PetCare</div>
         
         <ul style={styles.navLinks}>
-          {/* PET OWNER / USER LINKS */}
+          {/* OWNER LINKS */}
           {userRole === "OWNER" && (
             <>
               <li><Link to="/" style={styles.link}>Home</Link></li>
@@ -50,7 +46,7 @@ function Navbar() {
             </>
           )}
 
-          {/* DOCTOR / VET LINKS */}
+          {/* VET LINKS */}
           {userRole === "VET" && (
             <>
               <li><Link to="/" style={styles.link}>Home</Link></li>
@@ -59,35 +55,35 @@ function Navbar() {
             </>
           )}
 
-          {/* PROFILE SECTION */}
+          {/* ADMIN LINKS */}
+         {userRole === "ADMIN" && (
+  <>
+    <li><Link to="/" style={styles.link}>Home</Link></li>
+    <li><Link to="/admin-dashboard" style={styles.link}>👑 Admin Dashboard</Link></li>
+    {/* Update this line below */}
+  </>
+)}
+
           {currentUser.name && (
             <li style={{ position: "relative" }}>
-              <div style={styles.avatar} onClick={() => setShowProfile(!showProfile)}>
-                {currentUser.name.charAt(0).toUpperCase()}
+              <div style={styles.avatarContainer} onClick={() => setShowProfile(!showProfile)}>
+                {currentUser.img ? (
+                  <img src={currentUser.img} alt="Profile" style={styles.profileImg} />
+                ) : (
+                  <div style={styles.avatarFallback}>{currentUser.name.charAt(0).toUpperCase()}</div>
+                )}
               </div>
-
               {showProfile && (
                 <div style={styles.profileCard}>
                   <p style={styles.roleLabel}>{userRole}</p>
-                  <h3 style={styles.userName}>{currentUser.name}</h3>
-                  
-                  <div style={styles.userDetails}>
-                    <p><strong>Email:</strong> {currentUser.email}</p>
-                    <p><strong>Phone:</strong> {currentUser.phone || "Not Updated"}</p>
-                    {userRole === "VET" && (
-                      <p><strong>Exp:</strong> {currentUser.experience} Years</p>
-                    )}
+                  <div style={styles.cardHeader}>
+                    <div>
+                       <h3 style={styles.userName}>{currentUser.name}</h3>
+                       <p style={styles.userEmail}>{currentUser.email}</p>
+                    </div>
                   </div>
-
                   <hr style={{margin: "10px 0", border: "0.5px solid #eee"}} />
-                  
-                  <button 
-                    style={styles.profileBtn} 
-                    onClick={() => { navigate("/profile"); setShowProfile(false); }}
-                  >
-                    👤 View / Edit Profile
-                  </button>
-
+                  <button style={styles.profileBtn} onClick={() => navigate("/profile")}>👤 Profile</button>
                   <button style={styles.logoutBtn} onClick={handleLogout}>Logout</button>
                 </div>
               )}
@@ -95,26 +91,27 @@ function Navbar() {
           )}
         </ul>
       </nav>
-
       {isCartOpen && <CartOverlay onClose={() => setIsCartOpen(false)} />}
     </>
   );
 }
 
 const styles = {
-  nav: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 5%", background: "#fff", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", position: "sticky", top: 0, zIndex: 1000 },
+  nav: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 5%", background: "#fff", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", position: "sticky", top: 0, zIndex: 1000, fontFamily: "sans-serif" },
   logo: { fontSize: "22px", fontWeight: "bold", color: "#4CAF50", cursor: "pointer" },
   navLinks: { display: "flex", listStyle: "none", gap: "25px", alignItems: "center", margin: 0 },
   link: { textDecoration: "none", color: "#475569", fontWeight: "600", fontSize: "14px" },
   cartBtn: { background: "#4CAF50", color: "#fff", padding: "8px 15px", borderRadius: "20px", cursor: "pointer", fontWeight: "bold", fontSize: "12px", display: "flex", alignItems: "center", gap: "5px" },
   cartBadge: { background: "#fff", color: "#4CAF50", borderRadius: "50%", padding: "2px 6px", fontSize: "10px" },
-  avatar: { width: "40px", height: "40px", background: "#4CAF50", color: "#fff", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontWeight: "bold", fontSize: "18px" },
-  profileCard: { position: "absolute", top: "55px", right: "0", width: "240px", background: "#fff", padding: "20px", borderRadius: "15px", boxShadow: "0 10px 30px rgba(0,0,0,0.15)", zIndex: 1001, textAlign: "left" },
-  roleLabel: { color: "#4CAF50", fontSize: "10px", fontWeight: "bold", margin: "0", letterSpacing: "1px" },
-  userName: { margin: "5px 0", color: "#1e293b", fontSize: "18px", textTransform: "capitalize" },
-  userDetails: { fontSize: "12px", color: "#64748b", margin: "10px 0" },
-  profileBtn: { width: "100%", padding: "10px", background: "#f1f5f9", color: "#334155", border: "none", borderRadius: "8px", cursor: "pointer", marginBottom: "8px", fontWeight: "bold", fontSize: "13px", textAlign: "center", display: "block" },
-  logoutBtn: { width: "100%", padding: "10px", background: "#ef4444", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold", fontSize: "13px" }
+  avatarContainer: { width: "40px", height: "40px", cursor: "pointer", borderRadius: "50%", overflow: "hidden", border: "2px solid #4CAF50" },
+  profileImg: { width: "100%", height: "100%", objectFit: "cover" },
+  avatarFallback: { width: "100%", height: "100%", background: "#4CAF50", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: "18px" },
+  profileCard: { position: "absolute", top: "55px", right: "0", width: "220px", background: "#fff", padding: "15px", borderRadius: "10px", boxShadow: "0 10px 30px rgba(0,0,0,0.15)", zIndex: 1001 },
+  roleLabel: { color: "#4CAF50", fontSize: "10px", fontWeight: "bold", margin: "0" },
+  userName: { margin: "0", fontSize: "16px" },
+  userEmail: { fontSize: "11px", color: "#64748b" },
+  profileBtn: { width: "100%", padding: "8px", background: "#f1f5f9", border: "none", borderRadius: "5px", cursor: "pointer", marginBottom: "5px" },
+  logoutBtn: { width: "100%", padding: "8px", background: "#ef4444", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }
 };
 
 export default Navbar;

@@ -5,6 +5,7 @@ function Register() {
   const navigate = useNavigate();
   const [role, setRole] = useState("petowner");
   const [error, setError] = useState("");
+  const [certificateFile, setCertificateFile] = useState(null); // File state
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -23,8 +24,9 @@ function Register() {
     if (!emailRegex.test(formData.email)) return "Invalid email format";
     if (!phoneRegex.test(formData.phone)) return "Phone must be 10 digits";
     
-    if (role === "doctor" && (!formData.experience || formData.experience < 0)) {
-      return "Please enter valid years of experience";
+    if (role === "doctor") {
+        if (!formData.experience || formData.experience < 0) return "Please enter valid years of experience";
+        if (!certificateFile) return "Please upload your medical certificate";
     }
 
     if (!passwordRegex.test(formData.password)) 
@@ -43,23 +45,24 @@ function Register() {
 
     const userRole = role === "doctor" ? "VET" : "OWNER";
 
-    // --- IKKADA CHANGE CHESANU: ADDED PHONE & EXPERIENCE ---
-    const payload = {
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone,      // Database ki phone veltundi
-      password: formData.password,
-      role: userRole,
-      experience: role === "doctor" ? parseInt(formData.experience) : null // Experience added
-    };
+    // --- MUKHYAMAINI CHANGE: FormData vaadali (JSON kadhu) ---
+    const data = new FormData();
+    data.append("name", formData.name);
+    data.append("email", formData.email);
+    data.append("phone", formData.phone);
+    data.append("password", formData.password);
+    data.append("role", userRole);
+    
+    if (role === "doctor") {
+      data.append("experience", formData.experience);
+      data.append("certificate", certificateFile); // File ikkada add avthundi
+    }
 
     try {
       const response = await fetch("http://localhost:8080/api/auth/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+        // Note: FormData vaadinappudu "Content-Type" header pettakudadhu
+        body: data, 
       });
 
       if (response.ok) {
@@ -70,7 +73,7 @@ function Register() {
         setError(errorMsg || "Registration failed!");
       }
     } catch (err) {
-      setError("Server connection failed! Check if MySQL & Spring Boot are running.");
+      setError("Server connection failed!");
     }
   };
 
@@ -142,7 +145,12 @@ function Register() {
         {role === "doctor" && (
           <div style={styles.uploadBox}>
             <label style={{ fontSize: "12px", color: "#64748b" }}>Upload Certificate (Required)</label>
-            <input type="file" required style={{ marginTop: "5px" }} />
+            <input 
+                type="file" 
+                required 
+                style={{ marginTop: "5px" }} 
+                onChange={(e) => setCertificateFile(e.target.files[0])} // File pick logic
+            />
           </div>
         )}
 
@@ -156,6 +164,7 @@ function Register() {
   );
 }
 
+// ... styles remain same as your code ...
 const styles = {
   container: { height: "100vh", display: "flex", justifyContent: "center", alignItems: "center", background: "#f8fafc" },
   card: { width: "450px", padding: "40px", background: "#fff", borderRadius: "16px", boxShadow: "0 10px 25px rgba(0,0,0,0.05)", maxHeight: "90vh", overflowY: "auto" },

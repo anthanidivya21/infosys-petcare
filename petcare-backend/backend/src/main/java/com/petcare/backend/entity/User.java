@@ -5,20 +5,22 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "users")
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;
     private String email;
-    private String phone;    // New field added
+    private String phone;
     private String password;
-    private String role;     // OWNER or VET
-    private Integer experience; // Doctors kosam experience field
+    private Integer experience;
+    private String role;
+    private boolean approved;
 
-    // --- GETTERS AND SETTERS ---
+    // కేవలం ఫైల్ పేరును మాత్రమే స్టోర్ చేయడానికి
+    private String certificate; 
 
+    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -34,9 +36,15 @@ public class User {
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 
+    public Integer getExperience() { return experience; }
+    public void setExperience(Integer experience) { this.experience = experience; }
+
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
 
-    public Integer getExperience() { return experience; }
-    public void setExperience(Integer experience) { this.experience = experience; }
+    public boolean isApproved() { return approved; }
+    public void setApproved(boolean approved) { this.approved = approved; }
+
+    public String getCertificate() { return certificate; }
+    public void setCertificate(String certificate) { this.certificate = certificate; }
 }
